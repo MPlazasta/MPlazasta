@@ -1,0 +1,467 @@
+/* ============================================================
+   HyperRoute — Dark Luxury Theme
+   ============================================================ */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-deep:    #0a0a0f;
+  --bg-card:    #111118;
+  --bg-input:   #1a1a25;
+  --border:     #2a2a3a;
+  --border-h:   #3a3a55;
+  --gold:       #b8860b;
+  --gold-light: #d4a820;
+  --cyan:       #00e5ff;
+  --cyan-dim:   #00a8bb;
+  --text:       #e8e8f0;
+  --text-dim:   #8888aa;
+  --danger:     #ff4444;
+  --success:    #22c55e;
+  --radius:     12px;
+  --shadow:     0 4px 24px rgba(0,0,0,0.6);
+}
+
+html, body, #root {
+  height: 100%;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg-deep);
+  color: var(--text);
+}
+
+/* ── Layout ─────────────────────────────────────────────── */
+.app {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 380px;
+  min-width: 340px;
+  background: var(--bg-deep);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  z-index: 10;
+}
+
+.map-container {
+  flex: 1;
+  position: relative;
+}
+
+/* ── Sidebar Header ─────────────────────────────────────── */
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(135deg, #0a0a14 0%, #12121f 100%);
+}
+
+.logo {
+  font-size: 38px;
+  filter: drop-shadow(0 0 12px rgba(184,134,11,0.5));
+}
+
+.sidebar-header h1 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  background: linear-gradient(90deg, var(--gold-light), var(--cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.sidebar-header p {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 2px;
+  letter-spacing: 0.5px;
+}
+
+/* ── Search Section ─────────────────────────────────────── */
+.search-section {
+  padding: 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.search-field {
+  position: relative;
+  margin-bottom: 8px;
+}
+
+.search-field label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+
+.search-icon { font-size: 14px; }
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-field input {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search-field input:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(0,229,255,0.1);
+}
+
+.search-field input::placeholder { color: var(--text-dim); }
+
+.spinner {
+  position: absolute;
+  right: 12px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border);
+  border-top-color: var(--cyan);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-h);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  list-style: none;
+  z-index: 1000;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.suggestions li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  transition: background 0.15s;
+}
+
+.suggestions li:last-child { border-bottom: none; }
+.suggestions li:hover { background: var(--bg-input); }
+.suggestion-icon { flex-shrink: 0; margin-top: 1px; }
+
+/* ── Route connector ────────────────────────────────────── */
+.route-connector {
+  width: 2px;
+  height: 16px;
+  background: linear-gradient(var(--cyan-dim), var(--gold));
+  margin: 2px 0 2px 7px;
+  border-radius: 2px;
+}
+
+/* ── Search button ──────────────────────────────────────── */
+.search-btn {
+  width: 100%;
+  margin-top: 14px;
+  padding: 13px;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+  border: none;
+  border-radius: var(--radius);
+  color: #0a0a0f;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s;
+  box-shadow: 0 4px 16px rgba(184,134,11,0.4);
+}
+
+.search-btn:hover:not(:disabled) {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.search-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.spinner-white {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(0,0,0,0.3);
+  border-top-color: #0a0a0f;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+
+.error-box {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: rgba(255,68,68,0.1);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+  font-size: 13px;
+  color: #ff8888;
+}
+
+/* ── Results Section ────────────────────────────────────── */
+.results-section {
+  padding: 16px;
+  flex: 1;
+}
+
+.results-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.results-header span:first-child { color: var(--text-dim); }
+
+.bump-total {
+  background: rgba(255,68,68,0.15);
+  color: #ff8888;
+  padding: 3px 8px;
+  border-radius: 20px;
+  border: 1px solid rgba(255,68,68,0.3);
+  font-size: 10px;
+}
+
+/* ── Route Card ─────────────────────────────────────────── */
+.route-card {
+  width: 100%;
+  background: var(--bg-card);
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.2s, transform 0.1s, box-shadow 0.2s;
+  box-shadow: var(--shadow);
+}
+
+.route-card:hover { transform: translateY(-2px); }
+
+.route-card.active {
+  box-shadow: 0 4px 24px rgba(0,0,0,0.7), inset 0 0 0 1px rgba(255,255,255,0.05);
+}
+
+.route-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.route-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.route-badge {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  color: #0a0a0f;
+}
+
+.route-stats {
+  display: flex;
+  gap: 8px;
+}
+
+.stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--bg-input);
+  border-radius: 8px;
+  padding: 10px 6px;
+  gap: 4px;
+}
+
+.stat-icon { font-size: 16px; }
+
+.stat-value {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.stat-label {
+  font-size: 10px;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+.stat.clean .stat-value { color: var(--success); }
+.stat.bumpy .stat-value { color: var(--danger); }
+
+.clean-badge {
+  margin-top: 12px;
+  padding: 8px 12px;
+  background: rgba(34,197,94,0.1);
+  border: 1px solid rgba(34,197,94,0.3);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--success);
+  text-align: center;
+}
+
+.no-alt {
+  padding: 14px;
+  background: var(--bg-input);
+  border-radius: var(--radius);
+  font-size: 13px;
+  color: var(--text-dim);
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+/* ── Tips ───────────────────────────────────────────────── */
+.hypercar-tip,
+.all-bumpy-tip {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+
+.hypercar-tip {
+  background: rgba(184,134,11,0.1);
+  border: 1px solid rgba(184,134,11,0.3);
+  color: var(--gold-light);
+}
+
+.all-bumpy-tip {
+  background: rgba(255,68,68,0.08);
+  border: 1px solid rgba(255,68,68,0.25);
+  color: #ff9999;
+}
+
+/* ── Sidebar Footer ─────────────────────────────────────── */
+.sidebar-footer {
+  padding: 12px 16px;
+  font-size: 10px;
+  color: #444466;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  margin-top: auto;
+}
+
+/* ── Map Overlay ────────────────────────────────────────── */
+.map-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10,10,15,0.6);
+  backdrop-filter: blur(4px);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.map-overlay-content {
+  text-align: center;
+  max-width: 340px;
+  padding: 40px 30px;
+  background: rgba(17,17,24,0.9);
+  border: 1px solid var(--border-h);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+
+.overlay-icon {
+  display: block;
+  font-size: 56px;
+  margin-bottom: 16px;
+  filter: drop-shadow(0 0 16px rgba(184,134,11,0.5));
+}
+
+.map-overlay-content h2 {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  background: linear-gradient(90deg, var(--gold-light), var(--cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.map-overlay-content p {
+  font-size: 14px;
+  color: var(--text-dim);
+  line-height: 1.7;
+}
+
+/* ── Leaflet tooltip override ───────────────────────────── */
+.bump-tooltip {
+  background: #1a1a25 !important;
+  border: 1px solid #ff4444 !important;
+  color: #ff8888 !important;
+  font-size: 12px !important;
+  border-radius: 6px !important;
+  padding: 4px 8px !important;
+}
+
+/* ── Responsive ─────────────────────────────────────────── */
+@media (max-width: 700px) {
+  .app { flex-direction: column; }
+  .sidebar { width: 100%; min-width: unset; height: 50vh; border-right: none; border-bottom: 1px solid var(--border); }
+  .map-container { height: 50vh; }
+}
